@@ -1,0 +1,37 @@
+{
+  "name": "ranking-dashboard-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --check config/db.js && node --check controllers/rankings.js && node --check utils/rankings.js && node --check controllers/analytics.js && node --check services/analytics.js && node --check controllers/searchConsole.js && node --check services/searchConsole.js && node --check services/searchConsoleScheduler.js && node --check routes/searchConsole.js && node --check services/youtube.js && node --check controllers/youtube.js && node --check routes/youtube.js && node --check controllers/automation.js && node --check routes/automation.js && node --check controllers/overview.js && node --check services/workbookArchive.js && node --check routes/overview.js && node --check controllers/keywords.js && node --check controllers/imports.js && node --check services/workbookImport.js && node --check scripts/verify-workbook.js",
+    "test": "node tests/rankings.test.js",
+    "test:analytics": "node tests/analytics.integration.js",
+    "test:search-console": "node tests/searchConsole.integration.js",
+    "test:youtube": "node tests/youtube.integration.js",
+    "test:automation": "node tests/automation.integration.js",
+    "test:overview": "node tests/overview.integration.js",
+    "test:workbook": "node tests/workbookArchive.test.js",
+    "test:imports": "node tests/imports.integration.js",
+    "test:keywords": "node tests/keywords.integration.js",
+    "test:tracker": "node tests/tracker.integration.js",
+    "test:overview-metrics": "node tests/overviewMetrics.integration.js",
+    "test:overview-leaders": "node tests/overviewLeaders.integration.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.0",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.0",
+    "googleapis": "^191.0.0",
+    "mongoose": "^8.10.0",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "unzipper": "^0.10.14"
+  },
+  "devDependencies": {
+    "jszip": "^3.10.1"
+  }
+}

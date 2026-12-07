@@ -1,0 +1,12 @@
+﻿import assert from 'node:assert/strict'
+import mongoose from 'mongoose'
+import ExcelJS from 'exceljs'
+import app from '../app.js'
+import { connectDatabase } from '../config/db.js'
+import RankingRecord from '../models/RankingRecord.js'
+const name=`ranking_import_test_${Date.now()}`;await connectDatabase(`mongodb://127.0.0.1:27029/${name}`)
+const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const base=`http://127.0.0.1:${server.address().port}/api/imports`
+async function upload(buffer,name='sample.xlsx'){const form=new FormData();form.append('file',new Blob([buffer]),name);const r=await fetch(base+'/preview',{method:'POST',body:form});return {status:r.status,data:await r.json()}}
+async function confirm(id){const r=await fetch(base+'/'+id+'/confirm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({googleMeaning:'manual_exact',youtubeMeaning:'first_channel_video'})});assert.equal(r.status,202,await r.text());for(let i=0;i<300;i++){const x=await (await fetch(base+'/'+id)).json();if(x.status==='completed')return x.summary;if(x.status==='failed')throw new Error(x.error);await new Promise(resolve=>setTimeout(resolve,40))}throw Error('Import timed out')}
+try{let r=await upload(Buffer.from('not a workbook'));assert.equal(r.status,400);r=await upload(Buffer.alloc(5*1024*1024+1));assert.equal(r.status,400);const workbook=new ExcelJS.Workbook();for(const sheet of ['IND- GOOGLE','IND- YT','USA- GOOGLE','USA- YT']){const ws=workbook.addWorksheet(sheet);ws.addRow(['Keywords',new Date('2026-01-01T00:00:00Z'),new Date('2026-01-02T00:00:00Z')]);ws.addRow(['alpha',3,'N/A'])}const buffer=await workbook.xlsx.writeBuffer();r=await upload(buffer);assert.equal(r.status,200,JSON.stringify(r.data));let result=await confirm(r.data.id);assert.equal(result.recordsInserted,8);assert.equal(result.unknownValues,4);const manual=await RankingRecord.findOne({platform:'google_india'}).lean();await RankingRecord.create({...manual,_id:undefined,source:'manual'});r=await upload(buffer);result=await confirm(r.data.id);assert.equal(result.recordsInserted,0);assert.equal(result.duplicatesSkipped,8);assert.equal(await RankingRecord.countDocuments({source:'manual'}),1);console.log('PASS: upload validation, preview, import, unknown values, rerun idempotence and source preservation')}
+finally{await mongoose.connection.dropDatabase();await new Promise(r=>server.close(r));await mongoose.disconnect()}

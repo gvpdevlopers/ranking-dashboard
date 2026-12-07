@@ -1,0 +1,186 @@
+{
+  "filename": "Ranking Updates.xlsx",
+  "sha256": "62035aa8d5aa2019a80f2c94dd52bef3fcd155c2f571935208effadbfabb5214",
+  "status": "completed",
+  "summary": {
+    "keywordsProcessed": 30,
+    "newKeywords": 30,
+    "existingKeywords": 0,
+    "recordsInserted": 2639,
+    "duplicatesSkipped": 0,
+    "emptySkipped": 60,
+    "invalidRecords": 19,
+    "excludedCells": [
+      {
+        "sheet": "IND- GOOGLE",
+        "cell": "T1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "IND- GOOGLE",
+        "cell": "X1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "Z18",
+        "message": "Value has no valid date header"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "Z21",
+        "message": "Value has no valid date header"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "Z24",
+        "message": "Value has no valid date header"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "Z27",
+        "message": "Value has no valid date header"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "Z30",
+        "message": "Value has no valid date header"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "C1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "P1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "U1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "V1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "E17",
+        "message": "Invalid ranking value: -"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "Z19",
+        "message": "Value has no valid date header"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "Q1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "R1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "T1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "U1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "USA- YT",
+        "cell": "Q1000",
+        "message": "Data row has no keyword"
+      },
+      {
+        "sheet": "USA- YT",
+        "cell": "R1000",
+        "message": "Data row has no keyword"
+      }
+    ],
+    "unknownValues": 1657,
+    "platforms": {
+      "google_india": 690,
+      "youtube_india": 690,
+      "google_usa": 629,
+      "youtube_usa": 630
+    },
+    "earliest": "2026-10-29",
+    "latest": "2026-12-01",
+    "samples": [
+      {
+        "sheet": "IND- GOOGLE",
+        "cell": "H13",
+        "keyword": "Buy TikTok Views",
+        "date": "2026-11-06",
+        "position": null,
+        "status": "unknown"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "K9",
+        "keyword": "Buy Instagram Views",
+        "date": "2026-11-13",
+        "position": 2,
+        "status": "ranked"
+      },
+      {
+        "sheet": "IND- YT",
+        "cell": "D13",
+        "keyword": "Buy TikTok Views",
+        "date": "2026-11-02",
+        "position": null,
+        "status": "unknown"
+      },
+      {
+        "sheet": "USA- GOOGLE",
+        "cell": "D9",
+        "keyword": "Buy Instagram Views",
+        "date": "2026-11-02",
+        "position": null,
+        "status": "unknown"
+      }
+    ],
+    "verification": {
+      "totalKeywords": 30,
+      "platforms": [
+        {
+          "platform": "youtube_usa",
+          "count": 630,
+          "earliest": "2026-10-29",
+          "latest": "2026-11-30"
+        },
+        {
+          "platform": "google_india",
+          "count": 690,
+          "earliest": "2026-10-29",
+          "latest": "2026-12-01"
+        },
+        {
+          "platform": "youtube_india",
+          "count": 690,
+          "earliest": "2026-10-29",
+          "latest": "2026-12-01"
+        },
+        {
+          "platform": "google_usa",
+          "count": 629,
+          "earliest": "2026-10-29",
+          "latest": "2026-11-30"
+        }
+      ],
+      "duplicateGroups": 0,
+      "verifiedSamples": 4
+    },
+    "verifiedSamples": 4
+  }
+}
