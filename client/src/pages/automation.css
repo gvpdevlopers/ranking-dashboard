@@ -2,3 +2,5 @@
 .history-only .ranking-banner,.history-only .automation-grid,.history-only .automation-links{display:none}
 
 .history-only>.ranking-panel:first-of-type{margin-top:0}.history-only .ranking-section-head{margin-bottom:10px}.history-only .ranking-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.history-only .history-refresh{margin-left:auto}.history-only .ranking-table code{font-size:11px;color:#77877c}@media(max-width:600px){.history-only .history-refresh{margin-left:0}}
+
+.automation-channel-field{display:flex;flex-direction:column;gap:6px;margin-top:15px;color:#4e6053;font-size:12px;font-weight:650}.automation-channel-field small{font-weight:400;color:#7d8d82}.automation-channel-field textarea{width:100%;max-width:440px;resize:vertical;font:12px monospace}

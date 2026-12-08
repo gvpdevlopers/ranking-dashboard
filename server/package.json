@@ -11,6 +11,7 @@
     "test:analytics": "node tests/analytics.integration.js",
     "test:search-console": "node tests/searchConsole.integration.js",
     "test:youtube": "node tests/youtube.integration.js",
+    "test:youtube-channels": "node tests/youtubeChannels.integration.js",
     "test:automation": "node tests/automation.integration.js",
     "test:overview": "node tests/overview.integration.js",
     "test:workbook": "node tests/workbookArchive.test.js",

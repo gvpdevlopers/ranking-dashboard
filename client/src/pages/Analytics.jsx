@@ -9,7 +9,7 @@ const platforms=['google_india','youtube_india','google_usa','youtube_usa']
 const colors={google_india:'#33aa71',youtube_india:'#9268df',google_usa:'#478feb',youtube_usa:'#f69a43'}
 const bands=['#35aa72','#4e8fea','#9570df','#f3a04d','#aab4af']
 const metrics=['exact_rank','average_position','channel_video_rank','video_rank']
-const sourcesFor=m=>m==='average_position'?['google_search_console']:m==='video_rank'?['manual_combined','youtube_api']:['manual_combined']
+const sourcesFor=m=>m==='average_position'?['google_search_console']:m==='video_rank'||m==='channel_video_rank'?['manual_combined','youtube_api']:['manual_combined']
 const shift=(s,n)=>{const d=new Date(`${s}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const shortDate=v=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(v))
 const seriesKey=x=>[x.platform,x.source||'',x.videoId||''].join('|')

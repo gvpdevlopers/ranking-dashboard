@@ -15,7 +15,7 @@ const pageParams=q=>{const page=Number(q.page??1),limit=Number(q.limit??20);if(!
 export const config=wrap(async(req,res)=>{checkPlatform(req.query.platform);const config=await TrackingConfig.findOne({platform:req.query.platform}).select('maxRankDepth').lean();res.json({maxRankDepth:config?.maxRankDepth??50,configured:!!config})})
 export const grid=wrap(async(req,res)=>{
  const o=options(req.query),{page,limit}=pageParams(req.query),{from,to,search=''}=req.query
- const allowed=o.platform.startsWith('google_')?{manual:['exact_rank'],excel_import:['exact_rank'],google_search_console:['average_position']}:{manual:['video_rank','channel_video_rank'],excel_import:['channel_video_rank'],youtube_api:['video_rank']}
+ const allowed=o.platform.startsWith('google_')?{manual:['exact_rank'],excel_import:['exact_rank'],google_search_console:['average_position']}:{manual:['video_rank','channel_video_rank'],excel_import:['channel_video_rank'],youtube_api:['video_rank','channel_video_rank']}
  if(!allowed[o.source]?.includes(o.metricType))throw fail('Source and measurement are incompatible')
  const start=parseDate(from),end=parseDate(to)
  if(!start||!end||start>end||(end-start)/86400000>92)throw fail('Choose a date range of at most 93 days')
@@ -26,7 +26,7 @@ export const grid=wrap(async(req,res)=>{
  const scope={keywordId:{$in:keywords.map(k=>k._id)},platform:o.platform,...(combined?{$or:o.platform.startsWith('google_')?[{source:'manual',metricType:'exact_rank'},{source:'excel_import',metricType:'exact_rank'}]:[{source:'manual',metricType:{$in:['video_rank','channel_video_rank']}},{source:'excel_import',metricType:'channel_video_rank'}]}:{source:o.source,metricType:o.metricType})}
  const [records,previous]=await Promise.all([
   RankingRecord.find({...scope,date:{$gte:start,$lte:end}}).select('keywordId date position status metadata source metricType').sort({date:1}).lean(),
-  RankingRecord.aggregate([{$match:{...scope,date:{$lt:start},status:{$in:['ranked','available']},position:{$gt:0}}},{$sort:{date:-1}},{$group:{_id:{keywordId:'$keywordId',source:'$source',metricType:'$metricType',videoId:'$metadata.videoId'},record:{$first:'$$ROOT'}}},{$replaceRoot:{newRoot:'$record'}},{$project:{keywordId:1,date:1,position:1,status:1,metadata:1,source:1,metricType:1}}])
+  RankingRecord.aggregate([{$match:{...scope,date:{$lt:start},status:{$in:['ranked','available']},position:{$gt:0}}},{$sort:{date:-1}},{$group:{_id:{keywordId:'$keywordId',source:'$source',metricType:'$metricType',videoId:{$cond:[{$eq:['$metricType','channel_video_rank']},'$metadata.channelSetKey','$metadata.videoId']}},record:{$first:'$$ROOT'}}},{$replaceRoot:{newRoot:'$record'}},{$project:{keywordId:1,date:1,position:1,status:1,metadata:1,source:1,metricType:1}}])
  ])
  res.json({keywords,records,previous,total,page,limit,totalPages:Math.ceil(total/limit)})
 })
@@ -83,7 +83,7 @@ export const platform=wrap(async(req,res)=>{
  const ids=keywords.map(k=>k._id)
  const latest=await RankingRecord.aggregate([{$match:{keywordId:{$in:ids},platform:o.platform,source:o.source,metricType:o.metricType}},{$sort:{date:-1,_id:-1}},{$group:{_id:'$keywordId',current:{$first:'$$ROOT'}}}])
  const currentById=new Map(latest.map(x=>[String(x._id),x.current]))
- const lookup=await Promise.all(keywords.map(async keyword=>{const current=currentById.get(String(keyword._id));if(!current)return {keyword,current:null,previous:null,change:null};if(o.source==='youtube_api'&&!current.metadata?.videoId)return {keyword,current,previous:null,change:null};const before=new Date(current.date);const dateFilter=o.comparison==='calendar'?{$eq:new Date(before.getTime()-86400000)}:{$lt:before};const previous=await RankingRecord.findOne({keywordId:keyword._id,platform:o.platform,source:o.source,metricType:o.metricType,date:dateFilter,...(o.source==='youtube_api'?{'metadata.videoId':current.metadata.videoId}:{}),...(o.comparison==='available'?{status:{$in:['ranked','available']},position:{$gt:0}}:{})}).sort({date:-1}).lean();return{keyword,current,previous,change:comparePositions(current,previous)}}))
+ const lookup=await Promise.all(keywords.map(async keyword=>{const current=currentById.get(String(keyword._id));if(!current)return {keyword,current:null,previous:null,change:null};if(o.source==='youtube_api'&&!(o.metricType==='channel_video_rank'?current.metadata?.channelSetKey:current.metadata?.videoId))return {keyword,current,previous:null,change:null};const before=new Date(current.date);const dateFilter=o.comparison==='calendar'?{$eq:new Date(before.getTime()-86400000)}:{$lt:before};const previous=await RankingRecord.findOne({keywordId:keyword._id,platform:o.platform,source:o.source,metricType:o.metricType,date:dateFilter,...(o.source==='youtube_api'?(o.metricType==='channel_video_rank'?{'metadata.channelSetKey':current.metadata.channelSetKey}:{'metadata.videoId':current.metadata.videoId}):{}),...(o.comparison==='available'?{status:{$in:['ranked','available']},position:{$gt:0}}:{})}).sort({date:-1}).lean();return{keyword,current,previous,change:comparePositions(current,previous)}}))
  res.json({items:lookup,total,page,limit,totalPages:Math.ceil(total/limit),...o})
 })
 export const history=wrap(async(req,res)=>{

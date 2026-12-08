@@ -7,7 +7,7 @@ import './tracker.css'
 
 const modes=p=>p.startsWith('google')?[
  {id:'manual|exact_rank',label:'Manual'}, {id:'google_search_console|average_position',label:'GSC',fullLabel:'Google Search Console'}
-]:[{id:'manual|video_rank',label:'Manual'}, {id:'youtube_api|video_rank',label:'YouTube API'}]
+]:[{id:'manual|video_rank',label:'Manual'}, {id:'youtube_api|channel_video_rank',label:'YouTube API'}]
 const dayShift=(day,n)=>{const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const daysBetween=(a,b)=>{const out=[];if(!/^\d{4}-\d{2}-\d{2}$/.test(a)||!/^\d{4}-\d{2}-\d{2}$/.test(b)||a>b)return out;for(let d=a;d<=b&&out.length<93;d=dayShift(d,1))out.push(d);return out}
 const cellKey=(id,date)=>`${id}|${date}`
@@ -15,7 +15,7 @@ const display=r=>!r?'':r.status==='ranked'||r.status==='available'?String(r.posi
 const parse=value=>{const v=value.trim();if(/^[1-9]\d*$/.test(v)&&Number.isSafeInteger(Number(v)))return {status:'ranked',position:Number(v)};if(/^(nf|not found)$/i.test(v))return {status:'not_found_within_depth',position:null};if(/^(nc|not checked)$/i.test(v))return {status:'not_checked',position:null};return null}
 const previousValue=r=>r?.source==='manual'?{id:r._id,status:r.status,position:r.position??null}:null
 const priority=r=>r.source==='manual'?(r.metricType==='video_rank'?3:2):1
-const comparableKey=r=>`${r.keywordId}|${r.source}|${r.metricType}|${r.source==='youtube_api'?(r.metadata?.videoId||'missing-target'):''}`
+const comparableKey=r=>`${r.keywordId}|${r.source}|${r.metricType}|${r.source==='youtube_api'?(r.metricType==='channel_video_rank'?(r.metadata?.channelSetKey||'missing-channels'):(r.metadata?.videoId||'missing-target')):''}`
 const numeric=r=>r&&['ranked','available'].includes(r.status)&&typeof r.position==='number'&&r.position>0
 
 export default function RankingTracker(){
@@ -69,8 +69,8 @@ export default function RankingTracker(){
  function addColumn(){if(!addDate||addDate>today()){setError('Choose a valid date that is not in the future.');return}const a=addDate<from?addDate:from,b=addDate>to?addDate:to;if((new Date(b)-new Date(a))/86400000>92){setError('Choose a range of at most 93 days.');return}setFrom(a);setTo(b);setCurrent(addDate);setMobileDate(addDate);setAddDate('');setError('')}
  const blocked=saveState==='Saving…'||Object.keys(drafts).length>0
  const valueAt=(id,date)=>records[cellKey(id,date)]
- const changes=useMemo(()=>{const last=new Map(),result={};const ordered=[...allRef.current].sort((a,b)=>String(a.date).localeCompare(String(b.date)));for(const record of ordered){if(!numeric(record))continue;if(record.source==='youtube_api'&&!record.metadata?.videoId)continue;const key=comparableKey(record),old=last.get(key);if(old&&old.date.slice(0,10)<record.date.slice(0,10))result[String(record._id)]=Math.round((old.position-record.position)*100)/100;if(!old||old.date.slice(0,10)!==record.date.slice(0,10))last.set(key,record)}return result},[records])
- function delta(id){const c=valueAt(id,current);if(!numeric(c))return null;if(compareMode==='available')return changes[String(c._id)]??null;const p=valueAt(id,compareMode==='selected'?prior:dayShift(current,-1));if(!numeric(p)||comparableKey(c)!==comparableKey(p)||(c.source==='youtube_api'&&!c.metadata?.videoId))return null;return Math.round((p.position-c.position)*100)/100}
+ const changes=useMemo(()=>{const last=new Map(),result={};const ordered=[...allRef.current].sort((a,b)=>String(a.date).localeCompare(String(b.date)));for(const record of ordered){if(!numeric(record))continue;if(record.source==='youtube_api'&&!(record.metricType==='channel_video_rank'?record.metadata?.channelSetKey:record.metadata?.videoId))continue;const key=comparableKey(record),old=last.get(key);if(old&&old.date.slice(0,10)<record.date.slice(0,10))result[String(record._id)]=Math.round((old.position-record.position)*100)/100;if(!old||old.date.slice(0,10)!==record.date.slice(0,10))last.set(key,record)}return result},[records])
+ function delta(id){const c=valueAt(id,current);if(!numeric(c))return null;if(compareMode==='available')return changes[String(c._id)]??null;const p=valueAt(id,compareMode==='selected'?prior:dayShift(current,-1));if(!numeric(p)||comparableKey(c)!==comparableKey(p)||(c.source==='youtube_api'&&!(c.metricType==='channel_video_rank'?c.metadata?.channelSetKey:c.metadata?.videoId)))return null;return Math.round((p.position-c.position)*100)/100}
  function startDrag(e){if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('input,select,button,a'))return;drag.current={x:e.clientX,left:e.currentTarget.scrollLeft};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.classList.add('dragging')}
  function moveDrag(e){if(drag.current)e.currentTarget.scrollLeft=drag.current.left-(e.clientX-drag.current.x)}
  function endDrag(e){drag.current=null;e.currentTarget.classList.remove('dragging')}
