@@ -28,7 +28,7 @@ export async function startSearchConsoleSync(trigger = 'manual', options = {}) {
     const job=await TrackingJob.create({ jobType:'search_console', platform, trigger, scheduledDate:new Date(`${day}T00:00:00.000Z`), ...(trigger === 'scheduled' ? { scheduleKey:`gsc:${platform}:${day}` } : {}) }); jobs.push({...job.toObject(), keywordIds:configs.find(c=>c.platform===platform)?.configuration?.keywordIds})
    } catch (error) { if (trigger !== 'scheduled' || error.code !== 11000) throw error }
   }
-  if (!jobs.length) { await releaseLock(owner); return [] }
+  if (!jobs.length) return []
   started = true
   const {platform:unusedPlatform,...syncOptions}=options
   void runSync({ jobs, property:config.property, owner, ...syncOptions }).catch(() => console.error('Search Console sync failed unexpectedly.'))
@@ -38,11 +38,22 @@ export async function startSearchConsoleSync(trigger = 'manual', options = {}) {
   throw error
  } finally { if (!started) await releaseLock(owner) }
 }
+// Run a missed daily check after startup, without creating a second schedule.
+// Database locks and the scheduled job's unique key protect concurrent instances.
+export function isAfterDailyCheck(now = new Date()) {
+ const parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(now)
+ const hour = Number(parts.find(p => p.type === 'hour')?.value)
+ const minute = Number(parts.find(p => p.type === 'minute')?.value)
+ return hour > 9 || (hour === 9 && minute >= 15)
+}
+let scheduler = null
 export function startSearchConsoleScheduler() {
  if (process.env.GSC_SCHEDULER_ENABLED === 'false') return null
- return cron.schedule('15 9 * * *', () => {
-  startSearchConsoleSync('scheduled').catch(error => {
-   if (error.status !== 400 && error.status !== 409) console.error('Search Console scheduled sync could not start.')
-  })
- }, { timezone:'Asia/Kolkata' })
+ if (scheduler) return scheduler
+ const run = () => startSearchConsoleSync('scheduled').catch(error => {
+  if (error.status !== 400 && error.status !== 409) console.error('Search Console scheduled sync could not start.')
+ })
+ scheduler = cron.schedule('15 9 * * *', run, { timezone:'Asia/Kolkata' })
+ if (isAfterDailyCheck()) void run()
+ return scheduler
 }
