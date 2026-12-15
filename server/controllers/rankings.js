@@ -12,7 +12,7 @@ const todayKolkata=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',
 const options=(q)=>{const {platform,source='excel_import',metricType,comparison='available'}=q;checkPlatform(platform);if(!SOURCES.includes(source)||!METRICS.includes(metricType)||!allowedMetric(platform,metricType))throw fail('Invalid source or incompatible metric');if(!['available','calendar'].includes(comparison))throw fail('Invalid comparison mode');return{platform,source,metricType,comparison}}
 const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const pageParams=q=>{const page=Number(q.page??1),limit=Number(q.limit??20);if(!Number.isInteger(page)||page<1||!Number.isInteger(limit)||limit<1||limit>100)throw fail('Invalid pagination');return{page,limit}}
-export const config=wrap(async(req,res)=>{checkPlatform(req.query.platform);const config=await TrackingConfig.findOne({platform:req.query.platform}).select('maxRankDepth').lean();res.json({maxRankDepth:config?.maxRankDepth??50,configured:!!config})})
+export const config=wrap(async(req,res)=>{checkPlatform(req.query.platform);const config=await TrackingConfig.findOne({platform:req.query.platform}).select('maxRankDepth').lean();res.json({maxRankDepth:config?.maxRankDepth??100,configured:!!config})})
 export const grid=wrap(async(req,res)=>{
  const o=options(req.query),{page,limit}=pageParams(req.query),{from,to,search=''}=req.query
  const allowed=o.platform.startsWith('google_')?{manual:['exact_rank'],excel_import:['exact_rank'],google_search_console:['average_position']}:{manual:['video_rank','channel_video_rank'],excel_import:['channel_video_rank'],youtube_api:['video_rank','channel_video_rank']}
@@ -46,7 +46,7 @@ export const gridSave=wrap(async(req,res)=>{
   return {...entry,date,metricType:cellMetric}
  })
  if(await Keyword.countDocuments({_id:{$in:[...ids]},isActive:true})!==ids.size)throw fail('All keywords must exist and be active')
- const config=await TrackingConfig.findOne({platform}).select('maxRankDepth').lean(),depth=config?.maxRankDepth??50
+ const config=await TrackingConfig.findOne({platform}).select('maxRankDepth').lean(),depth=config?.maxRankDepth??100
  const results=await Promise.all(rows.map(async(row,index)=>{
   const key={keywordId:row.keywordId,platform,date:row.date,source:'manual',metricType:row.metricType}
   const update={position:row.status==='ranked'?row.position:null,status:row.status,metadata:row.status==='not_found_within_depth'?{maxRankDepth:depth}:{}}
@@ -68,7 +68,7 @@ export const manual=wrap(async(req,res)=>{
  if(!Array.isArray(entries)||entries.length<1||entries.length>100)throw fail('Enter between 1 and 100 records')
  const ids=new Set(), validated=entries.map((item,index)=>{checkId(item.keywordId);if(ids.has(item.keywordId))throw fail(`Row ${index+1}: keyword appears more than once`);ids.add(item.keywordId);if(!['ranked','not_found_within_depth'].includes(item.status))throw fail(`Row ${index+1}: select a valid status`);if(item.status==='ranked'&&(!Number.isSafeInteger(item.position)||item.position<1))throw fail(`Row ${index+1}: position must be a positive integer`);if(item.status==='not_found_within_depth'&&item.position!=null)throw fail(`Row ${index+1}: not found must not have a position`);return{keywordId:item.keywordId,position:item.status==='ranked'?item.position:null,status:item.status}})
  const keywords=await Keyword.find({_id:{$in:[...ids]},isActive:true}).select('_id').lean();if(keywords.length!==ids.size)throw fail('Every keyword must exist and be active')
- const config=await TrackingConfig.findOne({platform}).select('maxRankDepth').lean();const depth=config?.maxRankDepth??50
+ const config=await TrackingConfig.findOne({platform}).select('maxRankDepth').lean();const depth=config?.maxRankDepth??100
  const docs=validated.map(row=>({...row,platform,date:parsed,source:'manual',metricType,metadata:row.status==='not_found_within_depth'?{maxRankDepth:depth}: {}}))
  // Unordered insert keeps duplicate rows separate while preserving the unique index under concurrent submissions.
  let inserted=[],errors=[]
